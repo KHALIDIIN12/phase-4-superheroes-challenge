@@ -1,14 +1,14 @@
 from random import choice as rc
-
 from app import app
 from models import db, Hero, Power, HeroPower
 
 if __name__ == '__main__':
     with app.app_context():
         print("Clearing db...")
+       
+        HeroPower.query.delete()
         Power.query.delete()
         Hero.query.delete()
-        HeroPower.query.delete()
 
         print("Seeding powers...")
         powers = [
@@ -17,8 +17,9 @@ if __name__ == '__main__':
             Power(name="super human senses", description="allows the wielder to use her senses at a super-human level"),
             Power(name="elasticity", description="can stretch the human body to extreme lengths"),
         ]
-
         db.session.add_all(powers)
+        
+        db.session.commit()
 
         print("Seeding heroes...")
         heroes = [
@@ -33,17 +34,20 @@ if __name__ == '__main__':
             Hero(name="Kitty Pryde", super_name="Shadowcat"),
             Hero(name="Elektra Natchios", super_name="Elektra"),
         ]
-
         db.session.add_all(heroes)
+        
+        db.session.commit()
 
         print("Adding powers to heroes...")
         strengths = ["Strong", "Weak", "Average"]
         hero_powers = []
         for hero in heroes:
+            
             power = rc(powers)
             hero_powers.append(
-                HeroPower(hero=hero, power=power, strength=rc(strengths))
+                HeroPower(hero_id=hero.id, power_id=power.id, strength=rc(strengths))
             )
+        
         db.session.add_all(hero_powers)
         db.session.commit()
 
